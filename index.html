@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PonderaISP · Administración de ISP / ISP management</title>
+  <meta name="description" content="PonderaISP: clientes, contratos, facturación, OLT, MikroTik y TR-069 en un solo sistema para proveedores de internet. Customers, contracts, billing, OLT, MikroTik and TR-069 in one system for internet providers." />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <style>
+    :root { --bg: #f7f9fc; --card: #fff; --text: #1f2937; --muted: #64748b; --accent: #1f93ff; --accent-2: #1a63c9;
+      --soft: #e7f0fd; --line: #e2e8f0; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0f1623; --card: #172133; --text: #e5e9f0; --muted: #94a0b4; --accent-2: #7db4f5; --soft: #1b3150; --line: #26324a; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    html[lang="es"] [lang="en"], html[lang="en"] [lang="es"] { display: none; }
+    a { color: var(--accent-2); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; align-items: center; gap: 1rem; height: 60px; }
+    .brand { display: flex; align-items: center; gap: .55rem; font-weight: 700; font-size: 1.15rem; text-decoration: none; color: inherit; }
+    .brand img { width: 30px; height: 30px; }
+    nav { margin-left: auto; display: flex; gap: 1.1rem; align-items: center; }
+    nav a { text-decoration: none; color: var(--muted); font-size: .95rem; }
+    nav a:hover { color: var(--text); }
+    .lang { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: .3rem .8rem;
+      font: inherit; font-size: .9rem; cursor: pointer; }
+    .hero { padding: 4.5rem 0 3rem; text-align: center; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; margin: 0 0 1rem; }
+    .hero h1 span.hl { color: var(--accent); }
+    .hero p { color: var(--muted); font-size: 1.15rem; max-width: 760px; margin: 0 auto 1.8rem; }
+    .pills { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+    .pill { background: var(--soft); color: var(--accent-2); border-radius: 999px; padding: .3rem .85rem; font-size: .9rem; font-weight: 600; }
+    section { padding: 3rem 0; }
+    section > .wrap > h2 { font-size: 1.8rem; margin: 0 0 .4rem; }
+    section > .wrap > p.lead { color: var(--muted); margin: 0 0 1.8rem; max-width: 760px; }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.3rem 1.4rem; }
+    .card h3 { margin: 0 0 .6rem; font-size: 1.1rem; display: flex; gap: .5rem; align-items: center; }
+    .card ul { margin: 0; padding-left: 1.1rem; }
+    .card li { margin: .3rem 0; }
+    .card li::marker { color: var(--accent); }
+    .icon { font-size: 1.3rem; }
+    .band { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .stats { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); text-align: center; }
+    .stats b { display: block; font-size: 1.5rem; color: var(--accent); }
+    .stats span { color: var(--muted); font-size: .95rem; }
+    .stats b span { color: inherit; font-size: inherit; }
+    .soon .card { border-style: dashed; }
+    footer { padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; text-align: center; }
+    @media (max-width: 720px) { nav a { display: none; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="logo.svg" alt="" />PonderaISP</a>
+    <nav>
+      <a href="#red"><span lang="es">Red</span><span lang="en">Network</span></a>
+      <a href="#facturacion"><span lang="es">Facturación</span><span lang="en">Billing</span></a>
+      <a href="#operacion"><span lang="es">Operación</span><span lang="en">Operations</span></a>
+      <a href="#clientes"><span lang="es">Atención</span><span lang="en">Support</span></a>
+      <a href="#plataforma"><span lang="es">Plataforma</span><span lang="en">Platform</span></a>
+      <button class="lang" id="lang" type="button" aria-label="Cambiar idioma / Change language">EN</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>
+      <span lang="es">Todo tu ISP en <span class="hl">un solo sistema</span></span>
+      <span lang="en">Your whole ISP in <span class="hl">one system</span></span>
+    </h1>
+    <p>
+      <span lang="es">Clientes, contratos, facturación electrónica, OLT, MikroTik y ONU por TR-069. PonderaISP configura los
+        equipos por ti: das de alta un contrato y el cliente queda navegando con la velocidad de su plan.</span>
+      <span lang="en">Customers, contracts, e-invoicing, OLTs, MikroTik and ONUs over TR-069. PonderaISP configures the
+        equipment for you: create a contract and the customer is online at their plan's speed.</span>
+    </p>
+    <div class="pills">
+      <span class="pill">MikroTik RouterOS v6 / v7</span><span class="pill">OLT VSOL</span><span class="pill">OLT ZTE C320</span>
+      <span class="pill">GPON · PPPoE</span><span class="pill">TR-069 (GenieACS)</span><span class="pill">WireGuard</span>
+      <span class="pill"><span lang="es">Multi-ISP</span><span lang="en">Multi-tenant</span></span>
+    </div>
+  </div>
+
+  <div class="band"><div class="wrap" style="padding:1.6rem 1.25rem">
+    <div class="stats">
+      <div><b><span lang="es">1 clic</span><span lang="en">1 click</span></b><span lang="es">del contrato al cliente navegando</span><span lang="en">from contract to customer online</span></div>
+      <div><b>0</b><span lang="es">colas en la MikroTik con la velocidad en la OLT</span><span lang="en">MikroTik queues when the OLT sets the speed</span></div>
+      <div><b>SSH · Telnet</b><span lang="es">conexión a cualquier OLT</span><span lang="en">connection to any OLT</span></div>
+      <div><b>4</b><span lang="es">formas de cortar a un cliente moroso</span><span lang="en">ways to cut off a late-paying customer</span></div>
+    </div>
+  </div></div>
+
+  <section id="red"><div class="wrap">
+    <h2><span lang="es">Red y aprovisionamiento</span><span lang="en">Network and provisioning</span></h2>
+    <p class="lead"><span lang="es">El sistema escribe en los equipos lo que dice el contrato. Nada se configura a mano salvo el acceso inicial.</span>
+      <span lang="en">The system writes to the equipment what the contract says. Nothing is configured by hand except initial access.</span></p>
+    <div class="grid">
+      <div class="card"><h3><span class="icon">🛰️</span><span lang="es">OLT y ONU</span><span lang="en">OLTs and ONUs</span></h3>
+        <ul lang="es">
+          <li>OLT VSOL y ZTE C320, por SSH o Telnet.</li>
+          <li>Autorizar, desautorizar, reescribir y reiniciar ONU desde el contrato.</li>
+          <li><b>Preparar OLT</b>: VLAN, puertos de subida y perfiles creados por el sistema.</li>
+          <li><b>Restaurar ONU</b>: tras vaciar o cambiar una OLT, vuelve a autorizar las de tus contratos.</li>
+          <li>Estado y potencia de cada ONU, leídos en segundo plano.</li>
+          <li>Diagnóstico de solo lectura para sumar marcas y firmwares nuevos.</li>
+        </ul>
+        <ul lang="en">
+          <li>VSOL and ZTE C320 OLTs, over SSH or Telnet.</li>
+          <li>Authorize, deauthorize, rewrite and reboot ONUs from the contract.</li>
+          <li><b>Prepare OLT</b>: VLANs, uplinks and profiles created by the system.</li>
+          <li><b>Restore ONUs</b>: after wiping or replacing an OLT, re-authorizes your contracts' ONUs.</li>
+          <li>Status and optical power of every ONU, polled in the background.</li>
+          <li>Read-only diagnostics to add new brands and firmwares.</li>
+        </ul></div>
+      <div class="card"><h3><span class="icon">🔀</span>MikroTik</h3>
+        <ul lang="es">
+          <li>Usuario PPPoE con IP fija por contrato; servicio PPPoE, IP estática o DHCP.</li>
+          <li><b>Preparar MikroTik</b>: red de clientes, DNS, NAT, VLAN hacia cada OLT y reglas de corte.</li>
+          <li>REST, API o API-SSL (RouterOS v6 y v7), con certificado creado por el sistema.</li>
+          <li>Nunca toca usuarios que no creó: cada uno lleva la marca del sistema.</li>
+        </ul>
+        <ul lang="en">
+          <li>PPPoE user with a static IP per contract; PPPoE, static IP or DHCP service.</li>
+          <li><b>Prepare MikroTik</b>: customer network, DNS, NAT, VLAN to each OLT and cut-off rules.</li>
+          <li>REST, API or API-SSL (RouterOS v6 and v7), with a certificate created by the system.</li>
+          <li>Never touches users it did not create: each one carries the system's tag.</li>
+        </ul></div>
+      <div class="card"><h3><span class="icon">⚡</span><span lang="es">Velocidad del plan</span><span lang="en">Plan speed</span></h3>
+        <ul lang="es">
+          <li>Cola simple en la MikroTik o <b>perfil de tráfico en la OLT</b> (descarga la MikroTik, ping bajo).</li>
+          <li>Cambio de plan en caliente, sin reautorizar la ONU.</li>
+          <li><b>Calculadora</b>: escribes lo contratado y propone la configuración para que al cliente le llegue eso más 1 a 3 Mbps.</li>
+        </ul>
+        <ul lang="en">
+          <li>Simple queue on the MikroTik or a <b>traffic profile on the OLT</b> (offloads the MikroTik, low ping).</li>
+          <li>Hot plan changes, no ONU re-authorization.</li>
+          <li><b>Calculator</b>: type the contracted speed and it proposes the settings so the customer gets that plus 1–3 Mbps.</li>
+        </ul></div>
+      <div class="card"><h3><span class="icon">✂️</span><span lang="es">Cortes</span><span lang="en">Service cut-off</span></h3>
+        <ul lang="es">
+          <li>Por PPPoE deshabilitado, por lista de direcciones (firewall), modo estricto o desactivando la ONU en la OLT.</li>
+          <li>Suspender y habilitar a mano o solos con el proceso de cobro.</li>
+          <li>Si un equipo falla, el contrato vuelve a su estado anterior.</li>
+        </ul>
+        <ul lang="en">
+          <li>By disabling PPPoE, by address list (firewall), strict mode or by deactivating the ONU on the OLT.</li>
+          <li>Suspend and enable manually or automatically from the billing process.</li>
+          <li>If a device fails, the contract rolls back to its previous state.</li>
+        </ul></div>
+      <div class="card"><h3><span class="icon">📡</span><span lang="es">ONU por TR-069</span><span lang="en">ONUs over TR-069</span></h3>
+        <ul lang="es">
+          <li>WAN PPPoE de la ONU cargada sola desde el contrato.</li>
+          <li>WiFi (nombre, clave y seguridad) por contrato.</li>
+          <li>Modelos y plantillas de WAN, explorador de parámetros y lista de ONU en el ACS.</li>
+        </ul>
+        <ul lang="en">
+          <li>The ONU's PPPoE WAN loaded automatically from the contract.</li>
+          <li>WiFi (name, password and security) per contract.</li>
+          <li>Models and WAN templates, parameter explorer and ONU list in the ACS.</li>
+        </ul></div>
+      <div class="card"><h3><span class="icon">🔐</span><span lang="es">Acceso a los equipos</span><span lang="en">Reaching your equipment</span></h3>
+        <ul lang="es">
+          <li>Con IP pública o detrás de CGNAT: túnel WireGuard creado por el sistema.</li>
+          <li>Las ONU llegan al ACS por el túnel, con firewall solo hacia él.</li>
+          <li>Equipos pausados: nadie los toca mientras están apagados.</li>
+        </ul>
+        <ul lang="en">
+          <li>Public IP or behind CGNAT: WireGuard tunnel generated by the system.</li>
+          <li>ONUs reach the ACS through the tunnel, firewalled to it only.</li>
+          <li>Paused devices: nothing touches them while they are off.</li>
+        </ul></div>
+    </div>
+  </div></section>
+
+  <section id="facturacion" class="band"><div class="wrap">
+    <h2><span lang="es">Facturación y cobro</span><span lang="en">Billing and collections</span></h2>
+    <p class="lead"><span lang="es">Facturación electrónica de Panamá con PAC, y un proceso diario que avisa, corta y reconecta solo.</span>
+      <span lang="en">Panama e-invoicing through a PAC, and a daily process that warns, cuts off and reconnects on its own.</span></p>
+    <div class="grid">
+      <div class="card"><h3><span class="icon">🧾</span><span lang="es">Facturas</span><span lang="en">Invoices</span></h3>
+        <ul lang="es">
+          <li>Factura electrónica (DGI) por PAC, con su estado en vivo.</li>
+          <li>Varias empresas emisoras, impuestos, ítems y descuentos.</li>
+          <li>Factura manual, notas de crédito y cola «Por revisar».</li>
+          <li>Impresión A4/PDF y ticket.</li>
+        </ul>
+        <ul lang="en">
+          <li>Electronic invoice (DGI) through a PAC, with live status.</li>
+          <li>Multiple issuing companies, taxes, items and discounts.</li>
+          <li>Manual invoices, credit notes and a "To review" queue.</li>
+          <li>A4/PDF and receipt-printer output.</li>
+        </ul></div>
+      <div class="card"><h3><span class="icon">🔁</span><span lang="es">Proceso diario</span><span lang="en">Daily process</span></h3>
+        <ul lang="es">
+          <li>Genera los ciclos de cobro (día fijo o día de alta).</li>
+          <li>Estrategia por ciclo: aviso, corte, velocidad reducida y mora.</li>
+          <li>Recargos y compromisos de pago.</li>
+          <li>Al pagar, reconecta solo.</li>
+        </ul>
+        <ul lang="en">
+          <li>Generates billing cycles (fixed day or signup day).</li>
+          <li>Per-cycle strategy: warning, cut-off, reduced speed and delinquency.</li>
+          <li>Late fees and payment promises.</li>
+          <li>Reconnects automatically on payment.</li>
+        </ul></div>
+      <div class="card"><h3><span class="icon">💵</span><span lang="es">Pagos y caja</span><span lang="en">Payments and cash</span></h3>
+        <ul lang="es">
+          <li>Pagos con varios medios, saldo a favor y recibos.</li>
+          <li>Rol Recaudador y cierres de caja.</li>
+          <li>Zona horaria por ISP: el «hoy» es el de cada empresa.</li>
+        </ul>
+        <ul lang="en">
+          <li>Payments with several methods, customer credit and receipts.</li>
+          <li>Collector role and cash-register closings.</li>
+          <li>Time zone per ISP: "today" is each company's own.</li>
+        </ul></div>
+    </div>
+  </div></section>
+
+  <section id="operacion"><div class="wrap">
+    <h2><span lang="es">Clientes y operación</span><span lang="en">Customers and operations</span></h2>
+    <p class="lead"><span lang="es">Desde la venta hasta la instalación y las visitas, con el historial de cada cliente.</span>
+      <span lang="en">From the sale to installation and field visits, with each customer's full history.</span></p>
+    <div class="grid">
+      <div class="card"><h3><span class="icon">👥</span><span lang="es">Clientes, planes y contratos</span><span lang="en">Customers, plans and contracts</span></h3>
+        <ul lang="es">
+          <li>Ficha del cliente con contratos, facturas, pagos y ubicación.</li>
+          <li>Planes con precio, frecuencia e instalación.</li>
+          <li>Panel de control con el estado de la red y la conexión de cada contrato.</li>
+          <li>Buscador por criterio en cada lista.</li>
+        </ul>
+        <ul lang="en">
+          <li>Customer profile with contracts, invoices, payments and location.</li>
+          <li>Plans with price, billing frequency and installation fee.</li>
+          <li>Dashboard with network status and each contract's connection.</li>
+          <li>Field-based search in every list.</li>
+        </ul></div>
+      <div class="card"><h3><span class="icon">🎫</span><span lang="es">Tickets y órdenes de trabajo</span><span lang="en">Tickets and work orders</span></h3>
+        <ul lang="es">
+          <li>Tickets con categorías propias.</li>
+          <li>Órdenes: instalación, visita, retiro, cambio de equipo y traslado.</li>
+          <li>La instalación genera el contrato.</li>
+          <li>Datos de campo, resultados e historial.</li>
+        </ul>
+        <ul lang="en">
+          <li>Tickets with your own categories.</li>
+          <li>Orders: installation, visit, removal, equipment swap and relocation.</li>
+          <li>The installation creates the contract.</li>
+          <li>Field data, outcomes and history.</li>
+        </ul></div>
+      <div class="card"><h3><span class="icon">🗓️</span><span lang="es">Agenda técnica</span><span lang="en">Field scheduling</span></h3>
+        <ul lang="es">
+          <li>Calendario, mapa y barra de técnicos.</li>
+          <li>Rol Instalador: cada técnico ve solo sus órdenes.</li>
+          <li>API de campo lista para la app de técnicos.</li>
+        </ul>
+        <ul lang="en">
+          <li>Calendar, map and technician sidebar.</li>
+          <li>Installer role: each technician sees only their own orders.</li>
+          <li>Field API ready for the technicians' app.</li>
+        </ul></div>
+    </div>
+  </div></section>
+
+  <section id="clientes" class="band"><div class="wrap">
+    <h2><span lang="es">Atención al cliente</span><span lang="en">Customer support</span></h2>
+    <p class="lead"><span lang="es">Tus clientes consultan y pagan sin llamar a la oficina.</span>
+      <span lang="en">Your customers check and pay without calling the office.</span></p>
+    <div class="grid">
+      <div class="card"><h3><span class="icon">💬</span><span lang="es">Chatbot</span><span lang="en">Chatbot</span></h3>
+        <ul lang="es">
+          <li>Responde saldo, facturas y estado del servicio con los datos del sistema.</li>
+          <li>Horario y mensajes editables por ISP.</li>
+          <li>Pasa la conversación a una persona cuando hace falta.</li>
+        </ul>
+        <ul lang="en">
+          <li>Answers balance, invoices and service status from live system data.</li>
+          <li>Business hours and messages editable per ISP.</li>
+          <li>Hands the conversation to a person when needed.</li>
+        </ul></div>
+      <div class="card"><h3><span class="icon">📱</span><span lang="es">Portal de clientes</span><span lang="en">Customer portal</span></h3>
+        <ul lang="es">
+          <li>Un subdominio por ISP con su marca.</li>
+          <li>Cuenta del cliente con código de activación y chat identificado.</li>
+          <li>Se instala en el teléfono como una app.</li>
+        </ul>
+        <ul lang="en">
+          <li>One branded subdomain per ISP.</li>
+          <li>Customer account with an activation code and identified chat.</li>
+          <li>Installs on the phone like an app.</li>
+        </ul></div>
+    </div>
+  </div></section>
+
+  <section id="plataforma"><div class="wrap">
+    <h2><span lang="es">Plataforma, seguridad e integraciones</span><span lang="en">Platform, security and integrations</span></h2>
+    <p class="lead"><span lang="es">Una plataforma para muchos ISP, cada uno con sus datos aislados.</span>
+      <span lang="en">One platform for many ISPs, each with fully isolated data.</span></p>
+    <div class="grid">
+      <div class="card"><h3><span class="icon">🏢</span><span lang="es">Multi-ISP y roles</span><span lang="en">Multi-tenant and roles</span></h3>
+        <ul lang="es">
+          <li>Cada ISP ve solo lo suyo.</li>
+          <li>Empleados con uno o varios roles: Dueño, Administrador, Recaudador, Instalador, solo lectura…</li>
+          <li>Soporte de la plataforma que asiste a un ISP por tiempo limitado y queda registrado.</li>
+        </ul>
+        <ul lang="en">
+          <li>Each ISP sees only its own data.</li>
+          <li>Staff with one or more roles: Owner, Administrator, Collector, Installer, read-only…</li>
+          <li>Platform support can assist an ISP for a limited time, fully logged.</li>
+        </ul></div>
+      <div class="card"><h3><span class="icon">🛡️</span><span lang="es">Seguridad y auditoría</span><span lang="en">Security and audit</span></h3>
+        <ul lang="es">
+          <li>Contraseñas de equipos y PPPoE cifradas; nunca llegan al navegador.</li>
+          <li>Auditoría como línea de tiempo: quién cambió qué, de qué valor a cuál.</li>
+          <li>Confirmación antes de cualquier escritura en los equipos.</li>
+        </ul>
+        <ul lang="en">
+          <li>Device and PPPoE passwords encrypted; never sent to the browser.</li>
+          <li>Audit log as a timeline: who changed what, from which value to which.</li>
+          <li>Confirmation before any write to the equipment.</li>
+        </ul></div>
+      <div class="card"><h3><span class="icon">🔌</span><span lang="es">Integraciones</span><span lang="en">Integrations</span></h3>
+        <ul lang="es">
+          <li>Llaves de API por ISP.</li>
+          <li>API de solo lectura: contratos, facturas y estado técnico.</li>
+          <li>Guía de usuario integrada en el panel.</li>
+        </ul>
+        <ul lang="en">
+          <li>API keys per ISP.</li>
+          <li>Read-only API: contracts, invoices and technical status.</li>
+          <li>User guide built into the panel.</li>
+        </ul></div>
+    </div>
+  </div></section>
+
+  <section class="soon band"><div class="wrap">
+    <h2><span lang="es">Próximamente</span><span lang="en">Coming soon</span></h2>
+    <div class="grid">
+      <div class="card"><h3><span class="icon">🗺️</span><span lang="es">Monitoreo y mapa de red</span><span lang="en">Network monitoring and map</span></h3>
+        <p lang="es">Tráfico por interfaz, alertas e historial, y el mapa de la red.</p>
+        <p lang="en">Per-interface traffic, alerts and history, and the network map.</p></div>
+      <div class="card"><h3><span class="icon">🧰</span><span lang="es">App de técnicos</span><span lang="en">Technicians' app</span></h3>
+        <p lang="es">Órdenes, fotos y cierre de instalaciones desde el teléfono.</p>
+        <p lang="en">Orders, photos and closing installations from the phone.</p></div>
+      <div class="card"><h3><span class="icon">💳</span><span lang="es">Pagos en línea y más OLT</span><span lang="en">Online payments and more OLTs</span></h3>
+        <p lang="es">Pasarelas de pago (Yappy) y otras marcas de OLT.</p>
+        <p lang="en">Payment gateways (Yappy) and more OLT brands.</p></div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">PonderaISP · <span lang="es">Hecho en Panamá</span><span lang="en">Made in Panama</span></div></footer>
+
+<script>
+  const button = document.getElementById('lang');
+  const setLang = (lang) => {
+    document.documentElement.lang = lang;
+    button.textContent = lang === 'es' ? 'EN' : 'ES';
+    localStorage.setItem('lang', lang);
+  };
+  setLang(localStorage.getItem('lang') || (navigator.language.startsWith('es') ? 'es' : 'en'));
+  button.addEventListener('click', () => setLang(document.documentElement.lang === 'es' ? 'en' : 'es'));
+</script>
+</body>
+</html>
